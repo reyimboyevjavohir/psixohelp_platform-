@@ -4,6 +4,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   const token = (await cookies()).get('token')?.value;
   if (!token) return NextResponse.json({ success: false }, { status: 401 });
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/psixolog/advices/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(`${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}/psixolog/advices/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
   return NextResponse.json(await res.json(), { status: res.status });
 }

@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const res = await fetch(`${API}/ai/advice`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return NextResponse.json(await res.json(), { status: res.status });
+  try {
+    const body = await req.json();
+    const res = await fetch(`${API_URL}/ai/advice`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    return NextResponse.json(json, { status: res.status });
+  } catch (err) {
+    console.error('AI proxy error:', err);
+    return NextResponse.json({ success: false, message: 'AI xizmat vaqtincha ishlamayapti' }, { status: 502 });
+  }
 }

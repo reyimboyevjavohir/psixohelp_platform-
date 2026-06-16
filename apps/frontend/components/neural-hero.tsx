@@ -8,6 +8,14 @@ export function NeuralHero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mx = useRef(0); const my = useRef(0);
   const [mood, setMood] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   useEffect(() => {
     const c = bgRef.current; if (!c) return;
@@ -16,7 +24,7 @@ export function NeuralHero() {
     function init() {
       W = c!.offsetWidth; H = c!.offsetHeight;
       c!.width = W; c!.height = H;
-      pts = Array.from({ length: 110 }, () => ({
+      pts = Array.from({ length: isMobile ? 60 : 110 }, () => ({
         x: Math.random() * W, y: Math.random() * H,
         vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
         r: Math.random() * 2 + .5,
@@ -59,7 +67,7 @@ export function NeuralHero() {
     init(); draw();
     window.addEventListener('resize', init);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', init); };
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     const bc = brainRef.current; if (!bc) return;
@@ -100,7 +108,6 @@ export function NeuralHero() {
         bx.fillStyle = 'rgba(255,255,255,.75)'; bx.textAlign = 'center'; bx.textBaseline = 'middle';
         bx.fillText(n.lbl, x, y - sz - 8);
       });
-      // AI core with pulse
       const pulse = Math.sin(angle * 3) * 3 + 10;
       bx.beginPath(); bx.arc(cx, cy, pulse + 2, 0, Math.PI * 2);
       bx.fillStyle = 'rgba(52,211,153,0.15)'; bx.fill();
@@ -125,44 +132,48 @@ export function NeuralHero() {
       <canvas ref={bgRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0 }} />
 
       {/* Hero content */}
-      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingTop: '6rem', paddingBottom: '3rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '2rem', alignItems: 'center' }}>
+      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingTop: isMobile ? '4rem' : '6rem', paddingBottom: '3rem' }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : '1fr auto',
+          gap: '2rem',
+          alignItems: 'center',
+          textAlign: isMobile ? 'center' : 'left',
+        }}>
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(52,211,153,.1)', border: '1px solid rgba(52,211,153,.25)', color: '#34D399', padding: '4px 14px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '.04em', marginBottom: '1.5rem' }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#34D399', animation: 'blink 1.4s ease-in-out infinite', display: 'inline-block' }} />
               AI online — 24/7
             </div>
-            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(2.2rem, 5vw, 3.8rem)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.03em', marginBottom: '1.25rem', color: '#fff' }}>
+            <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(2rem, 5vw, 3.8rem)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.03em', marginBottom: '1.25rem', color: '#fff' }}>
               Ruhiy salomatligi
               <span style={{ background: 'linear-gradient(90deg,#34D399,#60A5FA,#A78BFA,#34D399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', backgroundSize: '200% auto', animation: 'gradMove 4s linear infinite' }}>ngiz</span>
               <br />— bizning ustuvorligimiz
             </h1>
-            <p style={{ fontSize: '1rem', color: 'rgba(255,255,255,.55)', lineHeight: 1.8, maxWidth: 500, marginBottom: '2.25rem' }}>
+            <p style={{ fontSize: '1rem', color: 'rgba(255,255,255,.55)', lineHeight: 1.8, maxWidth: 500, marginBottom: '2.25rem', margin: isMobile ? '0 auto 2rem' : '0 0 2rem' }}>
               AI va sertifikatlangan psixologlar yordamida o'zingizni his qiling, o'sib boring. Ona tilida. Maxfiy. Bepul boshlash.
             </p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Link href="/ai-tavsiyalar" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#34D399,#60A5FA)', color: '#060914', padding: '12px 26px', borderRadius: '14px', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', transition: 'all .25s', letterSpacing: '.01em' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-3px)'; (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 12px 30px rgba(52,211,153,.4)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.transform = ''; (e.currentTarget as HTMLAnchorElement).style.boxShadow = ''; }}>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: isMobile ? 'center' : 'flex-start' }}>
+              <Link href="/ai-tavsiyalar" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#34D399,#60A5FA)', color: '#060914', padding: '12px 26px', borderRadius: '14px', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', transition: 'all .25s' }}>
                 🤖 AI bilan gaplashish
               </Link>
-              <Link href="/maslahatlar" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.07)', color: 'rgba(255,255,255,.85)', border: '1px solid rgba(255,255,255,.12)', padding: '12px 24px', borderRadius: '14px', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', transition: 'all .25s' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,.12)'; (e.currentTarget as HTMLAnchorElement).style.transform = 'translateY(-2px)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,.07)'; (e.currentTarget as HTMLAnchorElement).style.transform = ''; }}>
+              <Link href="/maslahatlar" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.07)', color: 'rgba(255,255,255,.85)', border: '1px solid rgba(255,255,255,.12)', padding: '12px 24px', borderRadius: '14px', fontWeight: 600, fontSize: '0.9rem', textDecoration: 'none', transition: 'all .25s' }}>
                 Psixolog tanlash →
               </Link>
             </div>
           </div>
 
-          {/* Brain 3D */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <canvas ref={brainRef} width={180} height={180} style={{ filter: 'drop-shadow(0 0 20px rgba(52,211,153,0.2))' }} />
-          </div>
+          {/* Brain 3D - faqat desktop da */}
+          {!isMobile && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <canvas ref={brainRef} width={180} height={180} style={{ filter: 'drop-shadow(0 0 20px rgba(52,211,153,0.2))' }} />
+            </div>
+          )}
         </div>
       </div>
 
       {/* Mood + Chat row */}
-      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingBottom: '3rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingBottom: '3rem', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '1rem' }}>
         {/* Mood panel */}
         <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.07)', borderRadius: '20px', padding: '1.25rem' }}>
           <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,.4)', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '.875rem' }}>Bugungi kayfiyat</div>
@@ -205,7 +216,7 @@ export function NeuralHero() {
       </div>
 
       {/* Stats bar */}
-      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingBottom: '5rem', display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8 }}>
+      <div className="wrap" style={{ position: 'relative', zIndex: 2, paddingBottom: '5rem', display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: 8 }}>
         {[
           { n: '24/7', l: 'AI yordam' }, { n: '15+', l: 'Psixolog' }, { n: '100%', l: 'Maxfiylik' }, { n: '3 til', l: "O'zbek · Rus · Ingliz" },
         ].map(({ n, l }) => (

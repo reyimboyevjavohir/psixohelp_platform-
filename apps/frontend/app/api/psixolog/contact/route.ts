@@ -4,6 +4,6 @@ export async function PATCH(req: NextRequest) {
   const token = (await cookies()).get('token')?.value;
   if (!token) return NextResponse.json({ success: false }, { status: 401 });
   const body = await req.json();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/psixolog/contact`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  const res = await fetch(`${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}/psixolog/contact`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
   return NextResponse.json(await res.json(), { status: res.status });
 }
